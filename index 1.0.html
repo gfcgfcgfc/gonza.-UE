@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fake News - El Juego de los Acertijos</title>
+    <style>
+        /* --- CONSTANTES Y PALETA DE COLORES --- */
+        :root {
+            --gradient-bg: linear-gradient(135deg, #0f2027 0%, #203a43 50%, #2c5364 100%);
+            --color-primary: #ff6b6b;
+            --color-secondary: #4ecdc4;
+            --color-accent: #ffe66d;
+            --color-dark: #292f36;
+            --color-light: #f7fff7;
+            --color-success: #2ecc71;
+            --color-error: #e74c3c;
+            --font-stack: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            --shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+
+        /* --- ESTILOS BASE --- */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-stack);
+        }
+
+        body {
+            background: var(--gradient-bg);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            color: var(--color-dark);
+        }
+
+        .container {
+            background-color: var(--color-light);
+            width: 100%;
+            max-width: 750px;
+            border-radius: 24px;
+            box-shadow: var(--shadow);
+            padding: 35px;
+            overflow: hidden;
+        }
+
+        /* --- ANIMACIONES Y PANTALLAS --- */
+        .screen {
+            display: none;
+            opacity: 0;
+            transform: translateY(15px);
+            transition: var(--transition);
+        }
+
+        .screen.active {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* --- COMPONENTES TIPOGRÁFICOS --- */
+        h1 {
+            font-size: 2.3rem;
+            color: var(--color-dark);
+            text-align: center;
+            margin-bottom: 25px;
+            font-weight: 800;
+        }
+
+        h1 span {
+            color: var(--color-primary);
+            display: block;
+            font-size: 2.8rem;
+        }
+
+        h2 {
+            font-size: 1.8rem;
+            text-align: center;
+            margin-bottom: 20px;
+            color: var(--color-dark);
+        }
+
+        /* --- BOTONES Y ELEMENTOS INTERACTIVOS --- */
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: var(--transition);
+            text-align: center;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 15px rgba(231, 76, 60, 0.3);
+            filter: brightness(1.05);
+        }
+
+        .btn:active {
+            transform: translateY(-1px);
+        }
+
+        .btn-secondary {
+            background-color: var(--color-secondary);
+            color: var(--color-dark);
+        }
+
+        .btn-secondary:hover {
+            box-shadow: 0 8px 15px rgba(78, 205, 196, 0.3);
+        }
+
+        .btn-dark {
+            background-color: var(--color-dark);
+            color: white;
+        }
+
+        /* --- CONTROLES DE FORMULARIO --- */
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--color-dark);
+        }
+
+        input[type="text"], select, input[type="date"] {
+            width: 100%;
+            padding: 14px;
+            border: 3px solid #e0e0e0;
+            border-radius: 12px;
+            font-size: 1rem;
+            outline: none;
+            transition: var(--transition);
+            background-color: white;
+        }
+
+        input[type="text"]:focus, select:focus, input[type="date"]:focus {
+            border-color: var(--color-secondary);
+        }
+
+        /* --- DISEÑO DE TARJETAS (MENÚS Y OPCIONES) --- */
+        .card {
+            background: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 20px;
+            padding: 25px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 15px;
+        }
+
+        .card:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+
+        .card-icon {
+            font-size: 3.5rem;
+            margin-bottom: 15px;
+        }
+
+        .card h3 {
+            font-size: 1.4rem;
+            margin-bottom: 10px;
+            color: var(--color-dark);
+        }
+
+        .grid-levels {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 15px;
+        }
+
+        @media (min-width: 600px) {
+            .grid-levels {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        .card-level {
+            padding: 20px 10px;
+        }
+
+        .card-level.facil:hover { border-color: #2ecc71; }
+        .card-level.medio:hover { border-color: #f39c12; }
+        .card-level.dificil:hover { border-color: #e74c3c; }
+
+        /* --- HUD DE JUEGO (ESTADÍSTICAS EN VIVO) --- */
+        .hud-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background-color: #eef2f3;
+            padding: 12px 18px;
+            border-radius: 14px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .hud-item span {
+            color: var(--color-primary);
+            font-weight: 700;
+        }
+
+        .timer-box {
+            background-color: var(--color-dark);
+            color: white;
+            padding: 4px 10px;
+            border-radius: 8px;
+        }
+
+        .timer-box span {
+            color: var(--color-accent);
+        }
+
+        .progress-bar-bg {
+            background-color: #e0e0e0;
+            border-radius: 10px;
+            height: 10px;
+            width: 100%;
+            margin-bottom: 25px;
+            overflow: hidden;
+        }
+
+        .progress-bar-fill {
+            background-color: var(--color-secondary);
+            height: 100%;
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* --- ÁREA DEL ENIGMA --- */
+        .riddle-container {
+            background-color: white;
+            border: 3px solid #e0e0e0;
+            border-radius: 18px;
+            padding: 30px 20px;
+            margin-bottom: 20px;
+            text-align: center;
+            font-size: 1.25rem;
+            font-weight: 600;
+            line-height: 1.5;
+        }
+
+        .options-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .option-button {
+            background-color: white;
+            border: 2px solid #e0e0e0;
+            padding: 15px;
+            border-radius: 12px;
+            text-align: left;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .option-button:hover {
+            background-color: #f0f7f4;
+            border-color: var(--color-secondary);
+            transform: translateX(3px);
+        }
+
+        /* --- PANTALLA FINAL Y RESULTADOS --- */
+        .results-box {
+            background-color: #f8f9fa;
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--color-primary);
+        }
+
+        .results-box p {
+            margin-bottom: 8px;
+            font-size: 1.05rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .stat-card {
+            background: white;
+            padding: 10px;
+            border-radius: 10px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .stat-card .value {
+            font-size: 1.4rem;
+            font-weight: 700;
+            display: block;
+        }
+
+        .valuation {
+            font-size: 1.2rem;
+            font-weight: 700;
+            text-align: center;
+            padding: 15px;
+            border-radius: 12px;
+            margin-bottom: 25px;
+            line-height: 1.4;
+        }
+
+        .val-low { background-color: #fde8e8; color: #c81e1e; }
+        .val-mid { background-color: #fef3c7; color: #92400e; }
+        .val-high { background-color: #def7ec; color: #03543f; }
+
+        .tips-section {
+            background-color: #fff;
+            border: 2px dashed var(--color-secondary);
+            border-radius: 16px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+
+        .tips-section h3 {
+            color: var(--color-dark);
+            margin-bottom: 12px;
+        }
+
+        .tips-section ul {
+            list-style-position: inside;
+            padding-left: 5px;
+        }
+
+        .tips-section li {
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .leaderboard {
+            margin-top: 25px;
+            background: #fff;
+            border: 1px solid #e0e0e0;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .leaderboard h4 {
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .leaderboard-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.9rem;
+        }
+
+        .leaderboard-table th, .leaderboard-table td {
+            padding: 8px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        .layout-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        @media (min-width: 600px) {
+            .layout-buttons {
+                flex-direction: row;
+            }
+        }
+
+        /* --- AJUSTES DE IMPRESIÓN --- */
+        @media print {
+            body { background: white; color: black; }
+            .container { box-shadow: none; padding: 0; max-width: 100%; }
+            .btn, .leaderboard, .tips-section, .progress-bar-bg { display: none !important; }
+            .screen { display: none !important; }
+            #screen-final { display: block !important; opacity: 1 !important; transform: none !important; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+
+    <div id="screen-start" class="screen active">
+        <h1>¡Bienvenido a las <span>Fake News!</span></h1>
+        <form id="form-inicial" onsubmit="validarRegistro(event)">
+            <div class="form-group">
+                <label for="input-inicial">Inicial de tu nombre:</label>
+                <input type="text" id="input-inicial" maxlength="1" placeholder="Ej. L" required style="text-transform: uppercase;">
+            </div>
+            <div class="form-group">
+                <label for="input-curso">Curso:</label>
+                <select id="input-curso" required>
+                    <option value="" disabled selected>Selecciona tu curso...</option>
+                    <option value="1º ESO">1º ESO</option>
+                    <option value="2º ESO">2º ESO</option>
+                    <option value="3º ESO">3º ESO</option>
+                    <option value="4º ESO">4º ESO</option>
+                    <option value="1º Bachillerato">1º Bachillerato</option>
+                    <option value="2º Bachillerato">2º Bachillerato</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="input-fecha">Fecha:</label>
+                <input type="date" id="input-fecha" required>
+            </div>
+            <button type="submit" class="btn">Comenzar</button>
+        </form>
+    </div>
+
+    <div id="screen-menu" class="screen">
+        <h2>Menú Principal</h2>
+        <div class="card" onclick="irANiveles()">
+            <div class="card-icon">🧩</div>
+            <h3>Acertijos</h3>
+            <p>Pon a prueba tu capacidad para detectar noticias falsas mediante acertijos.</p>
+        </div>
+    </div>
+
+    <div id="screen-levels" class="screen">
+        <h2>Selecciona la dificultad</h2>
+        <div class="grid-levels">
+            <div class="card card-level facil" onclick="comenzarNivel('facil')">
+                <div class="card-icon">🟢</div>
+                <h3>Fácil</h3>
+                <p>10 acertijos sencillos.</p>
+            </div>
+            <div class="card card-level medio" onclick="comenzarNivel('medio')">
+                <div class="card-icon">🟡</div>
+                <h3>Medio</h3>
+                <p>10 acertijos intermedios.</p>
+            </div>
+            <div class="card card-level dificil" onclick="comenzarNivel('dificil')">
+                <div class="card-icon">🔴</div>
+                <h3>Difícil</h3>
+                <p>10 acertijos complejos.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="screen-game" class="screen">
+        <div class="hud-container">
+            <div class="hud-item">Nivel: <span id="hud-nivel">-</span></div>
+            <div class="hud-item">Acertijo: <span id="hud-num">0</span>/10</div>
+            <div class="hud-item">Puntos: <span id="hud-puntos">0</span></div>
+            <div class="hud-item timer-box">Tiempo: <span id="hud-tiempo">15</span>s</div>
+        </div>
+        
+        <div class="progress-bar-bg">
+            <div id="progress-bar-fill" class="progress-bar-fill"></div>
+        </div>
+
+        <div id="riddle-box" class="riddle-container">
+            </div>
+
+        <div id="options-box" class="options-list">
+            </div>
+    </div>
+
+    <div id="screen-final" class="screen">
+        <h2>Resultados Obtenidos</h2>
+        
+        <div class="results-box">
+            <p><strong>Jugador:</strong> <span id="res-inicial"></span></p>
+            <p><strong>Curso:</strong> <span id="res-curso"></span></p>
+            <p><strong>Fecha:</strong> <span id="res-fecha"></span></p>
+            
+            <div class="stats-grid">
+                <div class="stat-card" style="color: var(--color-success);">
+                    Aciertos
+                    <span id="res-aciertos" class="value">0</span>
+                </div>
+                <div class="stat-card" style="color: var(--color-error);">
+                    Errores
+                    <span id="res-errores" class="value">0</span>
+                </div>
+                <div class="stat-card" style="color: var(--color-dark);">
+                    Éxito
+                    <span id="res-porcentaje" class="value">0%</span>
+                </div>
+            </div>
+        </div>
+
+        <div id="res-valoracion" class="valuation">
+            </div>
+
+        <div class="tips-section">
+            <h3>¿Qué debes mejorar?</h3>
+            <ul>
+                <li><strong>Comprobar siempre la fuente de la noticia:</strong> Investiga si el sitio web o el autor tienen una trayectoria fiable y profesional.</li>
+                <li><strong>Revisar la fecha de publicación:</strong> A veces se comparten contenidos antiguos como si fueran actuales para manipular la opinión pública.</li>
+                <li><strong>Contrastar la información con otros medios:</strong> Si una noticia es real, aparecerá indexada y desarrollada en varios canales informativos de confianza.</li>
+                <li><strong>Desconfiar de titulares demasiado impactantes:</strong> El formato sensacionalista suele buscar reacciones emocionales rápidas para ganar visitas vacías (clickbait).</li>
+                <li><strong>Verificar imágenes y vídeos antes de compartirlos:</strong> Utiliza buscadores inversos para identificar si el contenido multimedia está manipulado o fuera de su contexto original.</li>
+            </ul>
+        </div>
+
+        <div class="leaderboard">
+            <h4>🏆 Clasificación - Top 5 Partidas</h4>
+            <table class="leaderboard-table">
+                <thead>
+                    <tr>
+                        <th>Inicial</th>
+                        <th>Curso</th>
+                        <th>Nivel</th>
+                        <th>Aciertos</th>
+                    </tr>
+                </thead>
+                <tbody id="leaderboard-body">
+                    </tbody>
+            </table>
+        </div>
+
+        <div class="layout-buttons" style="margin-top: 25px;">
+            <button class="btn btn-secondary" onclick="irANiveles()">Otro nivel</button>
+            <button class="btn" onclick="reiniciarJuego()">Volver a jugar</button>
+            <button class="btn btn-dark" onclick="window.print()">Imprimir / Guardar</button>
+        </div>
+    </div>
+
+</div>
+
+<script>
+    /* --- BANCO DE DATOS: 30 ACERTIJOS COMPLETOS --- */
+    const bancoAcertijos = {
+        facil: [
+            { q: "Llevo un titular que te hace gritar, pero cuando entras en la web, nada real tengo que contar. ¿Qué truco soy?", a: ["Una noticia científica", "El clickbait sensacionalista", "Un poema digital", "Un boletín oficial"], c: 1 },
+            { q: "Nací como una broma en un espacio de diversión, pero si me sacas de contexto provoco confusión en toda la nación. ¿Qué soy?", a: ["Una sátira o meme", "Un diccionario", "Un libro de leyes", "Una enciclopedia digital"], c: 0 },
+            { q: "Parece la web de un diario muy famoso y formal, pero si miras la URL con atención, verás que un carácter cambia al final. ¿Qué soy?", a: ["Un motor de búsqueda", "Una página clonada o suplantada", "Un foro estudiantil", "Un portal educativo"], c: 1 },
+            { q: "Te pido reenviar este mensaje de urgencia a tus contactos sin dilación, o el servicio cerrará esta misma noche su aplicación. ¿Qué soy?", a: ["Una actualización de software", "Un bulo en cadena", "Una alerta meteorológica", "Un mensaje del operador"], c: 1 },
+            { q: "No soy una mentira completa, pero recorto la foto para ocultar lo que pasó de verdad a la derecha. ¿Qué técnica utilizo?", a: ["Manipulación de contexto", "Traducción simultánea", "Filtro estético", "Alta definición"], c: 0 },
+            { q: "Tengo miles de 'me gusta' y comentarios en un segundo, pero nadie ha leído el texto ni verificado su rumbo en el mundo. ¿Qué proceso represento?", a: ["La viralización de un bulo", "Una descarga segura", "Un correo privado", "La lectura crítica"], c: 0 },
+            { q: "Un perfil de red social afirma un hecho asombroso, pero no muestra imágenes, enlaces ni ningún dato valioso. ¿De qué carece?", a: ["De emoticonos atractivos", "De fuentes y pruebas", "De seguidores activos", "De un diseño moderno"], c: 1 },
+            { q: "Te prometo un teléfono gratis de última generación si completas un cuestionario y das tu dirección. ¿Qué peligro oculto soy?", a: ["Un videojuego gratuito", "Phishing o estafa digital", "Un buscador escolar", "Un anuncio institucional"], c: 1 },
+            { q: "Cuanto más miedo o rabia te produce mi contenido, más me compartes con tus amigos sin haberlo digerido. ¿A qué recurro?", a: ["A tus emociones e impulsos", "A tus notas académicas", "A la lógica matemática", "A tu memoria visual"], c: 0 },
+            { q: "Si una noticia de actualidad contiene faltas graves de ortografía y redacción, es un claro indicio de que...", a: ["Es un texto literario vanguardista", "Es una fuente poco fiable o falsa", "El periodista tenía mucha prisa por informar", "Es un documento histórico oficial"], c: 1 }
+        ],
+        medio: [
+            { q: "Tengo un vídeo donde una persona conocida habla con gran nitidez, pero todo es un montaje creado por ordenador con rapidez. ¿Qué tecnología soy?", a: ["Un holograma de cine", "Un deepfake de Inteligencia Artificial", "Una videollamada estándar", "Un filtro de luz"], c: 1 },
+            { q: "Acepto sin dudar cualquier artículo que valide lo que ya pensaba antes, pero rechazo las pruebas objetivas de los informantes. ¿Qué sesgo tengo?", a: ["Sesgo de confirmación", "Sesgo de disponibilidad", "Efecto Mandela", "Ilusión óptica"], c: 0 },
+            { q: "Nos dedicamos a buscar las pruebas ocultas y a desmentir las patrañas que circulan por internet de forma neutral. ¿Qué labor realizamos?", a: ["Diseño de páginas web", "Fact-checking o verificación", "Marketing comercial", "Moderación de videojuegos"], c: 1 },
+            { q: "Parezco el perfil de un usuario real que defiende una idea sin cesar, pero soy un software programado para repetir consignas sin parar. ¿Qué soy?", a: ["Un moderador de red", "Un bot automatizado", "Un pirata informático", "Un influencer de moda"], c: 1 },
+            { q: "Ocurrió un evento confuso y circulan miles de datos distorsionados a la vez que impiden ver la realidad con claridad. ¿Cómo se llama esta crisis informativa?", a: ["Infodemia", "Pandemia digital", "Brecha de conectividad", "Apagón tecnológico"], c: 0 },
+            { q: "Te encierro en un espacio digital donde solo lees a personas idénticas a ti, impidiéndote debatir con argumentos del exterior. ¿Qué soy?", a: ["Una cámara de eco", "Un aula virtual", "Un cortafuegos informático", "Un canal multimedia"], c: 0 },
+            { q: "Una noticia afirma que un tratamiento cura una enfermedad de forma milagrosa, pero ninguna institución médica la respalda. ¿Qué representa?", a: ["Un avance secreto legítimo", "Desinformación de salud peligrosa", "Un error de traducción técnica", "Una opinión respetable"], c: 1 },
+            { q: "Uso una fotografía de una manifestación de hace diez años en otro país y te digo que está ocurriendo hoy en tu ciudad. ¿Qué engaño cometo?", a: ["Manipulación cronológica y geográfica", "Optimización de recursos visuales", "Parodia humorística permitida", "Licencia de autor artística"], c: 0 },
+            { q: "Un artículo menciona que una afirmación es real 'según un estudio de una famosa universidad', pero no incluye el enlace ni el nombre del científico. ¿Qué problema tiene?", a: ["Falso argumento de autoridad", "Falta de espacio tipográfico", "Secreto profesional protegido", "Exceso de rigor formal"], c: 0 },
+            { q: "Dejas un rastro permanente con cada enlace que visitas y cada contenido que compartes, permitiendo que te envíen bulos a tu medida. ¿Qué es?", a: ["Tu huella digital y preferencias", "La memoria caché local", "La clave cifrada del router", "El historial de descargas"], c: 0 }
+        ],
+        dificil: [
+            { q: "No invento los datos del informe oficial, pero destaco solo el único porcentaje negativo para alarmar en la portada general. ¿Qué provoco?", a: ["Sesgo por encuadre manipulado", "Un resumen técnico impecable", "Un error tipográfico involuntario", "Transparencia informativa completa"], c: 0 },
+            { q: "Me infiltro sutilmente entre los artículos de un periódico digital, parezco información real pero una marca pagó por mí al final. ¿Qué soy?", a: ["Periodismo de investigación", "Contenido patrocinado o publicidad encubierta", "Una carta de los lectores", "Un editorial independiente"], c: 1 },
+            { q: "Una web publica un texto afirmando un hecho insólito y cita como fuente a otro portal, el cual a su vez cita al primero en un bucle eterno. ¿Cómo se llama esto?", a: ["Confirmación de doble canal", "Confirmación circular", "Efecto multiplicador veraz", "Redundancia de seguridad"], c: 1 },
+            { q: "Consiste en inundar las redes con cientos de teorías contradictorias sobre un mismo suceso para que el ciudadano se canse y piense que la verdad es imposible de conocer. ¿Qué estrategia soy?", a: ["Mecanismo de saturación deliberada", "Libertad de prensa avanzada", "Periodismo de datos abierto", "Democracia participativa"], c: 0 },
+            { q: "Uso una Inteligencia Artificial para redactar miles de comentarios críticos falsos en una consulta pública, simulando que hay un descontento popular masivo que no existe. ¿Cómo se llama esta táctica?", a: ["Astroturfing", "Crowdfunding legítimo", "Phishing masivo", "Moderación automatizada"], c: 0 },
+            { q: "Modifico levemente los metadatos de un archivo de audio real para cambiar la hora de su grabación y hacer parecer que un testigo mintió en el juicio público. ¿Qué manipulo?", a: ["La compresión del sonido", "La información forense digital", "El volumen de la pista", "La extensión del formato"], c: 1 },
+            { q: "Una plataforma de vídeos te recomienda de forma automática contenidos cada vez más extremos y radicales para retener tu atención más tiempo en pantalla. ¿Qué provoca?", a: ["Un proceso de aprendizaje libre", "Radicalización por diseño de algoritmos", "Optimización del rendimiento web", "Neutralidad de la red"], c: 1 },
+            { q: "Se difunde un comunicado urgente atribuido a un ministerio del gobierno utilizando el formato oficial, pero publicado desde una cuenta de red social sin verificar y creada hace dos días. ¿Qué debes deducir?", a: ["Que es una cuenta alternativa válida", "Que es una campaña de desinformación suplantadora", "Que el ministerio cambió de personal", "Que la información es un borrador real"], c: 1 },
+            { q: "Una noticia utiliza datos estadísticos reales de forma matemática, pero correlaciona dos elementos independientes (como el aumento del consumo de helados con el aumento de crímenes) para culpar a un grupo. ¿Qué falacia es?", a: ["Correlación coincidente tomada como causalidad", "Verdad científica absoluta", "Estadística descriptiva básica", "Falacia de traducción técnica"], c: 0 },
+            { q: "Es el hábito mental fundamental que nos empuja a dudar de la inmediatez de un titular chocante, analizando la fuente, el contexto y la intención antes de reaccionar. ¿Cómo se llama?", a: ["Pensamiento crítico", "Escepticismo absoluto negativo", "Memoria fotográfica avanzada", "Prejuicio ideológico"], c: 0 }
+        ]
+    };
+
+    /* --- ESTADO INTERNO DEL JUEGO --- */
+    let jugador = { inicial: "", curso: "", fecha: "" };
+    let nivelActual = "";
+    let acertijosActuales = [];
+    let indiceAcertijo = 0;
+    let aciertos = 0;
+    let errores = 0;
+    let tiempoRestante = 15;
+    let timerInterval = null;
+
+    // Inicializar el campo de la fecha con el día actual por comodidad del usuario
+    document.getElementById('input-fecha').valueAsDate = new Date();
+
+    /* --- CONTROL DE FLUJO DE PANTALLAS --- */
+    function mostrarPantalla(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        setTimeout(() => {
+            const pantalla = document.getElementById(id);
+            pantalla.classList.add('active');
+        }, 150);
+    }
+
+    function validarRegistro(event) {
+        event.preventDefault();
+        
+        jugador.inicial = document.getElementById('input-inicial').value.trim().toUpperCase();
+        jugador.curso = document.getElementById('input-curso').value;
+        jugador.fecha = document.getElementById('input-fecha').value;
+
+        if (!jugador.inicial || !jugador.curso || !jugador.fecha) {
+            alert("Por favor, completa todos los campos del formulario.");
+            return;
+        }
+
+        mostrarPantalla('screen-menu');
+    }
+
+    function irANiveles() {
+        mostrarPantalla('screen-levels');
+    }
+
+    /* --- LÓGICA DE LA PARTIDA --- */
+    function comenzarNivel(nivel) {
+        nivelActual = nivel;
+        indiceAcertijo = 0;
+        aciertos = 0;
+        errores = 0;
+
+        // Clonar y mezclar los acertijos para que no salgan siempre en el mismo orden
+        acertijosActuales = [...bancoAcertijos[nivel]];
+        acertijosActuales.sort(() => Math.random() - 0.5);
+
+        mostrarPantalla('screen-game');
+        cargarAcertijo();
+    }
+
+    function cargarAcertijo() {
+        clearInterval(timerInterval);
+
+        if (indiceAcertijo >= 10) {
+            finalizarNivel();
+            return;
+        }
+
+        // Actualizar datos del HUD en vivo
+        document.getElementById('hud-nivel').innerText = nivelActual.toUpperCase();
+        document.getElementById('hud-num').innerText = indiceAcertijo + 1;
+        document.getElementById('hud-puntos').innerText = aciertos;
+        
+        tiempoRestante = 15;
+        document.getElementById('hud-tiempo').innerText = tiempoRestante;
+
+        // Renderizar la barra de progreso
+        const porcentajeProgreso = (indiceAcertijo / 10) * 100;
+        document.getElementById('progress-bar-fill').style.width = porcentajeProgreso + '%';
+
+        // Inyectar el acertijo actual
+        const item = acertijosActuales[indiceAcertijo];
+        document.getElementById('riddle-box').innerText = item.q;
+
+        // Inyectar opciones de respuesta ordenadas aleatoriamente
+        const opcionesContenedor = document.getElementById('options-box');
+        opcionesContenedor.innerHTML = "";
+
+        // Guardamos el índice correcto original mapeado
+        let mapaOpciones = item.a.map((texto, idx) => ({ texto, originalIdx: idx }));
+        mapaOpciones.sort(() => Math.random() - 0.5);
+
+        mapaOpciones.forEach(opc => {
+            const btn = document.createElement('button');
+            btn.className = 'option-button';
+            btn.innerText = opc.texto;
+            btn.onclick = () => procesarRespuesta(opc.originalIdx === item.c);
+            opcionesContenedor.appendChild(btn);
+        });
+
+        // Iniciar el temporizador regressivo
+        timerInterval = setInterval(() => {
+            tiempoRestante--;
+            document.getElementById('hud-tiempo').innerText = tiempoRestante;
+            
+            if (tiempoRestante <= 0) {
+                clearInterval(timerInterval);
+                procesarFalloPorTiempo();
+            }
+        }, 1000);
+    }
+
+    function procesarRespuesta(esCorrecto) {
+        clearInterval(timerInterval);
+        
+        if (esCorrecto) {
+            aciertos++;
+            alert("¡Excelente! Has resuelto correctamente el enigma.");
+        } else {
+            errores++;
+            const respuestaCorrectaTexto = acertijosActuales[indiceAcertijo].a[acertijosActuales[indiceAcertijo].c];
+            alert(`Incorrecto. El análisis demuestra que la opción era: "${respuestaCorrectaTexto}"`);
+        }
+
+        indiceAcertijo++;
+        cargarAcertijo();
+    }
+
+    function procesarFalloPorTiempo() {
+        errores++;
+        alert("¡Tiempo agotado! Debes analizar la desinformación con mayor agilidad.");
+        indiceAcertijo++;
+        cargarAcertijo();
+    }
+
+    /* --- PANTALLA FINAL Y RANKING (LOCALSTORAGE) --- */
+    function finalizarNivel() {
+        mostrarPantalla('screen-final');
+
+        // Formatear visualmente la fecha de YYYY-MM-DD a DD/MM/YYYY
+        const partesFecha = jugador.fecha.split('-');
+        const fechaFormateada = partesFecha.length === 3 ? `${partesFecha[2]}/${partesFecha[1]}/${partesFecha[0]}` : jugador.fecha;
+
+        // Cargar datos en la tarjeta de resultados
+        document.getElementById('res-inicial').innerText = jugador.inicial;
+        document.getElementById('res-curso').innerText = jugador.curso;
+        document.getElementById('res-fecha').innerText = fechaFormateada;
+        
+        document.getElementById('res-aciertos').innerText = aciertos;
+        document.getElementById('res-errores').innerText = errores;
+
+        const porcentajeExito = Math.round((aciertos / 10) * 100);
+        document.getElementById('res-porcentaje').innerText = porcentajeExito + '%';
+
+        // Clasificar según porcentaje de éxito
+        const divValoracion = document.getElementById('res-valoracion');
+        divValoracion.className = "valuation"; // Resetear clases anteriores
+
+        if (porcentajeExito < 50) {
+            divValoracion.innerText = "Debes mejorar tu capacidad para identificar noticias falsas y verificar la información antes de creerla o compartirla.";
+            divValoracion.classList.add('val-low');
+        } else if (porcentajeExito >= 50 && porcentajeExito <= 79) {
+            divValoracion.innerText = "Vas por buen camino. Sigue practicando para detectar mejor las fake news.";
+            divValoracion.classList.add('val-mid');
+        } else {
+            divValoracion.innerText = "Excelente trabajo. Demuestras una gran capacidad para reconocer la desinformación.";
+            divValoracion.classList.add('val-high');
+        }
+
+        guardarEnRanking();
+        mostrarRanking();
+    }
+
+    function guardarEnRanking() {
+        let tablaRanking = JSON.parse(localStorage.getItem('rankingFakeNewsAcertijos')) || [];
+        
+        const nuevaPartida = {
+            inicial: jugador.inicial,
+            curso: jugador.curso,
+            nivel: nivelActual.toUpperCase(),
+            aciertos: aciertos
+        };
+
+        tablaRanking.push(nuevaPartida);
+        
+        // Ordenar de mayor a menor número de aciertos
+        tablaRanking.sort((a, b) => b.aciertos - a.aciertos);
+        
+        // Limitar a los 5 mejores resultados globales
+        tablaRanking = tablaRanking.slice(0, 5);
+        
+        localStorage.setItem('rankingFakeNewsAcertijos', JSON.stringify(tablaRanking));
+    }
+
+    function mostrarRanking() {
+        const listaRanking = JSON.parse(localStorage.getItem('rankingFakeNewsAcertijos')) || [];
+        const tbody = document.getElementById('leaderboard-body');
+        tbody.innerHTML = "";
+
+        if (listaRanking.length === 0) {
+            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; color:#7f8c8d;">No hay partidas registradas todavía.</td></tr>`;
+            return;
+        }
+
+        listaRanking.forEach(filaData => {
+            const filaHtml = document.createElement('tr');
+            filaHtml.innerHTML = `
+                <td>${filaData.inicial}</td>
+                <td>${filaData.curso}</td>
+                <td>${filaData.nivel}</td>
+                <td><strong>${filaData.aciertos}</strong></td>
+            `;
+            tbody.appendChild(filaHtml);
+        });
+    }
+
+    function reiniciarJuego() {
+        mostrarPantalla('screen-start');
+        document.getElementById('form-inicial').reset();
+        document.getElementById('input-fecha').valueAsDate = new Date();
+    }
+</script>
+
+</body>
+</html>
